@@ -37,4 +37,6 @@ Edit the files in `src/`, then run `./build.sh` to rebuild `index.html`. Don't e
 | `80-sound.js` | Music and sound effects |
 | `90-game.js` | Stages, touch controls, menus and saving |
 
+The app icon is in `icons/` (`icon.svg` is the original drawing), and `manifest.webmanifest` tells phones how to install the game.
+
 Saves live in the browser's local storage, on the device you play on.
