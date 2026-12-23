@@ -4,7 +4,9 @@ A peaceful planet-building game for the browser. You grow a glowing ember into a
 
 ## Play
 
-Open `index.html`. It is the whole game in one file, with no libraries to install. It needs WebGL2 (iOS 15 or later on an iPhone). The two typefaces come from Google Fonts, and the game falls back to system fonts when offline.
+**[Play Worldling](https://johnjoeturbitt-a11y.github.io/worldling/)** in your phone or computer's browser.
+
+You can also open `index.html` yourself. It is the whole game in one file, with no libraries to install. It needs WebGL2 (iOS 15 or later on an iPhone). The two typefaces come from Google Fonts, and the game falls back to system fonts when offline.
 
 | Stage | What you do |
 | --- | --- |
