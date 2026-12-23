@@ -61,16 +61,22 @@ function rockShape(seed,sub,amp){
   const v=g.v.map(d=>{const k=1+amp*(n.fbm(d[0]*1.4,d[1]*1.4,d[2]*1.4,3)*1.7-Math.max(0,.24-Math.abs(n(d[0]*2.3+9,d[1]*2.3,d[2]*2.3)))*.9);return[d[0]*k*lerp(1,st[0],amp*2),d[1]*k*lerp(1,st[1],amp*2),d[2]*k*lerp(1,st[2],amp*2)]});
   return[[[0,3,flatF(v)],[1,3,flatF(normals(v,g.f))]],new Uint16Array(g.f.flat())]}
 /* plants and houses: one list of triangles each, with a part number saying which paint to use */
-function builder(){const P=[],Nn=[],T=[];const tri=(a,b,c,t,na,nb2,nc)=>{const n=V.norm(V.cross(V.sub(b,a),V.sub(c,a)));P.push(...a,...b,...c);Nn.push(...(na||n),...(nb2||n),...(nc||n));T.push(t,t,t)};
-  return{tri,quad:(a,b,c,d,t)=>{tri(a,b,c,t);tri(a,c,d,t)},
+function builder(){const P=[],Nn=[],T=[],U=[];let part=0,M=null,uo=0;const NU=[-1,-1];
+  const mv=p=>M?[M[0]+(p[0]*M[3]-p[2]*M[4])*M[5],M[1]+p[1]*M[5],M[2]+(p[0]*M[4]+p[2]*M[3])*M[5]]:p,rn=n=>M&&n?[n[0]*M[3]-n[2]*M[4],n[1],n[0]*M[4]+n[2]*M[3]]:n;
+  const tri=(a,b,c,t,na,nb2,nc,ua=NU,ub=NU,uc=NU)=>{U.push(...ua,...ub,...uc);a=mv(a);b=mv(b);c=mv(c);na=rn(na);nb2=rn(nb2);nc=rn(nc);const n=V.norm(V.cross(V.sub(b,a),V.sub(c,a)));P.push(...a,...b,...c);Nn.push(...(na||n),...(nb2||n),...(nc||n));t+=32*part;T.push(t,t,t)};
+  return{tri,quad:(a,b,c,d,t,n)=>{const A=[uo,0],B=[uo+1,0],C=[uo+1,1],D=[uo,1];tri(a,b,c,t,n,n,n,A,B,C);tri(a,c,d,t,n,n,n,A,C,D)},
+    /* marks what follows as a panel (a window or a door), so the paint knows to frame it */
+    panel:on=>{uo=on?2:0},
+    /* parts that move on their own (limbs, sails) carry a part number; move() places what follows */
+    limb:k=>{part=k},move:(x=0,y=0,z=0,yaw=0,k=1)=>{M=[x,y,z,Math.cos(yaw),Math.sin(yaw),k]},still:()=>{M=null},
     cone(y0,y1,r0,r1,s,t,sm=1,ox=0,oz=0){for(let i=0;i<s;i++){const a=i/s*TAU,b=(i+1)/s*TAU,k=(r0-r1)/(y1-y0);
       const A=[Math.cos(a)*r0+ox,y0,Math.sin(a)*r0+oz],B=[Math.cos(b)*r0+ox,y0,Math.sin(b)*r0+oz],C=[Math.cos(b)*r1+ox,y1,Math.sin(b)*r1+oz],D=[Math.cos(a)*r1+ox,y1,Math.sin(a)*r1+oz];
       const na=V.norm([Math.cos(a),k,Math.sin(a)]),nn=V.norm([Math.cos(b),k,Math.sin(b)]);
-      tri(A,C,B,t,sm&&na,sm&&nn,sm&&nn);if(r1>0)tri(A,D,C,t,sm&&na,sm&&na,sm&&nn)}},
+      const u0=4+i/s,u1=4+(i+1)/s;tri(A,C,B,t,sm&&na,sm&&nn,sm&&nn,[u0,0],[u1,1],[u1,0]);if(r1>0)tri(A,D,C,t,sm&&na,sm&&na,sm&&nn,[u0,0],[u0,1],[u1,1])}},
     blob(c,r,sq,t,sub=1){const g=ico(sub);for(const f of g.f){const q=f.map(i=>g.v[i]),w=q.map(d=>[c[0]+d[0]*r,c[1]+d[1]*r*sq,c[2]+d[2]*r]);tri(w[0],w[1],w[2],t,...q.map(d=>V.norm([d[0],d[1]/sq,d[2]])))}},
-    parts:()=>[[0,3,new Float32Array(P)],[1,3,new Float32Array(Nn)],[2,1,new Float32Array(T)]]}}
+    parts:()=>[[0,3,new Float32Array(P)],[1,3,new Float32Array(Nn)],[2,1,new Float32Array(T)],[6,2,new Float32Array(U)]]}}
 const PLANTS=[
-  ()=>{const b=builder();b.cone(0,.3,.07,.05,5,0);b.cone(.18,.62,.34,.05,8,1);b.cone(.42,.84,.26,.03,8,1);b.cone(.66,1.1,.17,0,8,1);return b.parts()},
+  ()=>{const b=builder();b.cone(0,.3,.075,.055,6,0);b.cone(.19,.66,.37,.04,10,1);b.cone(.46,.92,.29,.03,10,1);b.cone(.74,1.17,.19,0,10,1);return b.parts()},
   ()=>{const b=builder();b.cone(0,.42,.07,.05,5,0);b.blob([0,.66,0],.34,.88,1);b.blob([.19,.54,.08],.21,.85,1,0);b.blob([-.16,.56,-.12],.22,.85,1,0);return b.parts()},
   ()=>{const b=builder();b.cone(0,.6,.05,.035,5,0);b.blob([0,.68,0],.42,.34,1);b.blob([.2,.58,-.12],.24,.36,1,0);return b.parts()}];
 function houseShape(){const b=builder(),w=.34,d=.26,h=.34,r=.62,e=.06;

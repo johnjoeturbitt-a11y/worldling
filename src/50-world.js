@@ -18,11 +18,11 @@ let W=null;
 function newWorld(seed,sun){
   W={seed,sun,name:'',mass:M0,massT:M0,grow:0,growShown:-1,vol:0,volT:0,vapour:0,air:0,airT:0,dist:1.35,distT:1.35,inner:44,temp:14,sea:-1,cover:0,iceFrac:0,cloud:0,
     q:Q.axis([0,0,1],.38),w:V.mul(V.norm([-.37,.93,0]),.2),pole:[0,1,0],hold:0,
-    green:0,habit:0,trees:0,hearths:[],vents:[],rings:[],laps:0,chapter:0,done:false,wonders:{},time:0,stats:{thrown:0},peak:0};
+    green:0,habit:0,trees:0,hearths:[],civs:[],nextId:1,year:0,belief:0,chron:[],line:null,prayers:[],ask:null,wars:[],rel:{},truce:{},movers:[],storms:[],fires:[],cool:{},idol:-1,ark:null,soot:0,open:0,legacy:null,show:0,dir:{t:40,heat:0,last:{},born:60},vents:[],rings:[],laps:0,chapter:0,done:false,wonders:{},time:0,stats:{thrown:0},peak:0};
   makeLand(seed);F.edit.fill(0);F.life.fill(0);F.moist.fill(0);F.heat.fill(1);
   /* a little unevenness in the first glow */
   const n=perlin(seed+7);for(let i=0;i<NC;i++)F.heat[i]=clamp(.62+n.fbm(dirs[i*3]*2,dirs[i*3+1]*2,dirs[i*3+2]*2,3)*1.1,.3,1.1);
-  bodies.length=0;ripples.length=0;compose();sites=null;setSun(sun)}
+  bodies.length=0;ripples.length=0;for(const l of[calam,quakes,waves,falls,rises,bolts,beams])l.length=0;burning.fill(0);launching=null;FK.h=null;FK.l=[];FK.flock=[];townMap.h=null;townsChanged=1;grassAt=null;loc.on=0;eye.on=false;eye.near=0;eye.fly=null;eye.follow=0;compose();sites=null;setSun(sun)}
 const radius=()=>Math.cbrt(W.mass);
 const GM=()=>GM1*W.mass;
 const toBody=v=>Q.rot(Q.inv(W.q),v), toWorld=v=>Q.rot(W.q,v);
@@ -33,7 +33,7 @@ let seaTarget=-1;
 function reSea(){const s=solveSea(W.vol);seaTarget=s.level;W.cover=s.cover;W.sea=W.vol>1e-6?(W.sea<-.5?s.level:lerp(W.sea,s.level,.25)):-1}
 
 /* average warmth: sunlight by distance, whitened by ice, held in by air, plus the ember's own heat */
-function warmth(){const alb=.3+.08*W.iceFrac;return 278.5*Math.pow((1-alb)/.7,.25)/Math.sqrt(W.dist)-273+9*W.air+W.inner}
+function warmth(){const alb=.3+.08*W.iceFrac;return 278.5*Math.pow((1-alb)/.7,.25)/Math.sqrt(W.dist)-273+9*W.air+W.inner+(W.soot||0)*1.5}
 const localT=i=>{const y=dirs[i*3]*W.pole[0]+dirs[i*3+1]*W.pole[1]+dirs[i*3+2]*W.pole[2];return W.temp+36*(.33-y*y)-(W.sea>-.5?Math.max(F.H[i]-W.sea,0)*230:0)};
 
 /* one face of the globe is advanced each frame: cooling, damp air creeping inland, plants spreading */
@@ -45,7 +45,7 @@ function stepFace(){
   for(let i=a;i<b;i++){
     const n0=nb[i*4],n1=nb[i*4+1],n2=nb[i*4+2],n3=nb[i*4+3],h=heat[i];
     if(h>.002||floor){const g=h+(heat[n0]+heat[n1]+heat[n2]+heat[n3]-4*h)*Math.min(.18,dt*.8);heat[i]=floor+(g-floor)*(H[i]<sea?cool*cool*cool:cool);ch=1}else heat[i]=0;
-    if(wear){const d=((edit[n0]+edit[n1]+edit[n2]+edit[n3])*.25-edit[i])*wear;edit[i]+=d;H[i]+=d}   /* wind and rain round off fresh craters */
+    if(wear){const d=((edit[n0]+edit[n1]+edit[n2]+edit[n3])*.25-edit[i])*(settled[i]?wear*.08:wear);edit[i]+=d;H[i]+=d}   /* wind and rain round off fresh craters */
     const under=wet&&H[i]<sea;
     if(under){moist[i]+=(1-moist[i])*.5;t.sea+=wt[i];if(localT(i)<-3)t.ice+=wt[i];
       const l=life[i];if(l>0){life[i]=Math.max(0,l-dt*.6);ch=1}}
@@ -82,11 +82,19 @@ function swell(d,dt,sign){
     const v=rate*lim*(Math.exp(-x*x*3.2)*1.15+Math.exp(-x*x*.9)*.42);F.edit[i]+=v;F.H[i]+=v;sum+=v*wt[i];if(a<.05&&h>peak)peak=h});
   const m=sum;for(let i=0;i<NC;i++){F.edit[i]-=m;F.H[i]-=m}
   composed=1;tall.fill(1);return peak}
+/* settlers dig, fill and terrace: the ground a town stands on settles to a gentle slope */
+const settled=new Uint8Array(NC);
+function levelTown(h){
+  const X=V.any(h.d),Y=V.cross(h.d,X),sea=Math.max(W.sea,-1),L=[];let n=0,a=0,sx=0,sy=0,xx=0,yy=0;
+  near(h.d,.2,(i,g)=>{const x=dirs[i*3]*X[0]+dirs[i*3+1]*X[1]+dirs[i*3+2]*X[2],y=dirs[i*3]*Y[0]+dirs[i*3+1]*Y[1]+dirs[i*3+2]*Y[2],z=F.H[i];L.push([i,x,y,g]);if(g<.1&&z>sea){n++;a+=z;sx+=x*z;sy+=y*z;xx+=x*x;yy+=y*y}});if(n<8)return;
+  a/=n;a=clamp(a,sea+.007,sea+.05);const lim=s=>clamp(s,-.09,.09),gx=lim(sx/xx),gy=lim(sy/yy);
+  for(const[i,x,y,g]of L){const z=F.H[i];if(z<sea+.0004)continue;const t=Math.max(a+gx*x+gy*y,sea+.0045),k=.9*smooth(.195,.115,g)*smooth(sea+.0004,sea+.005,z),d=(t-z)*k;F.edit[i]+=d;F.H[i]+=d}
+  h.flat=1;composed=1;tall.fill(1);allDirty()}
 const ripples=[];
 function ripple(d,amp){ripples.push({d,t:0,a:Math.min(amp,1.3)});if(ripples.length>4)ripples.shift()}
 
 /* ---------- bodies in flight ---------- */
-const bodies=[];
+const bodies=[];let launching=null;
 let bodyId=1;
 const KIND={rock:{r:.085,m:1},comet:{r:.062,m:.45},moon:{r:.17,m:9},bit:{r:.03,m:.08}};
 const moons=()=>bodies.filter(b=>b.kind==='moon'&&b.free);
@@ -136,7 +144,7 @@ function strike(b){
   if(b.kind==='comet')W.vapour+=.00225;
   if(b.kind==='rock'&&W.chapter===0)W.massT=Math.min(1,W.massT+(1-M0)/9*(b.r/KIND.rock.r));
   if(b.kind==='bit'&&W.chapter===0)W.massT=Math.min(1,W.massT+.004);
-  hook.strike(b,E,depth,size)}
+  impactOn(b,E,depth,size);hook.strike(b,E,depth,size)}
 
 /* a moon that strays inside the limit is pulled into a ring */
 function shred(m){
@@ -147,9 +155,11 @@ function shred(m){
 function stepBodies(dt){
   const ms=moons();
   for(let i=bodies.length-1;i>=0;i--){const b=bodies[i];if(!b.free)continue;
-    kick(b,ms,dt);b.age+=dt;b.sq=Q.spin(b.sq,b.sw,dt);b.heat*=1-dt*.5;
+    kick(b,ms,dt);b.age+=dt;if(b.wild)guide(b,dt);b.sq=Q.spin(b.sq,b.sw,dt);b.heat*=1-dt*.5;
     const r=V.len(b.p),R=radius();
     if(r<R*1.13+b.r&&r-b.r*.55<groundR(b.p)){bodies.splice(i,1);strike(b);continue}
+    /* a people who've turned against you, and can reach, will shoot down what you throw */
+    if(b.kind==='rock'&&!b.wild&&r<R*1.45&&W.civs.length&&!b.seen){b.seen=1;const g=toBody(V.norm(b.p));for(const h of W.hearths)if(!h.dead&&civOf(h).unbowed&&civOf(h).era>5&&angle(h.d,g)<.7){bodies.splice(i,1);b.free=false;hook.shot?.(b,h);break}if(!b.free)continue}
     if(b.kind==='moon'){
       const u=V.norm(b.p);b.ang+=Math.acos(clamp(V.dot(u,b.last),-1,1));b.last=u;
       if(b.ang>TAU){b.ang-=TAU;b.laps=(b.laps||0)+1;hook.lap(b)}
@@ -163,7 +173,7 @@ const flag=k=>{if(!W.wonders[k]&&W.chapter>0){W.wonders[k]=1;hook.wonder?.(k)}};
 
 /* ---------- loose sparks, dust, steam, seeds, lanterns ---------- */
 const PM=2200,P={n:0,p:new Float32Array(PM*3),v:new Float32Array(PM*3),k:new Uint8Array(PM),t:new Float32Array(PM),l:new Float32Array(PM),s:new Float32Array(PM),c:new Float32Array(PM*4)};
-const EMBER=0,DUST=1,STEAM=2,GLOW=3,SEED=4,LAMP=5,SMOKE=6;
+const EMBER=0,DUST=1,STEAM=2,GLOW=3,SEED=4,LAMP=5,SMOKE=6,SPARK=7;
 function puff(k,p,v,life,size,c){let i;if(P.n<PM)i=P.n++;else i=Math.random()*PM|0;
   P.p.set(p,i*3);P.v.set(v,i*3);P.k[i]=k;P.t[i]=0;P.l[i]=life;P.s[i]=size;P.c.set(c,i*4);return i}
 function cone(n,spread){const t=V.any(n),b=V.cross(n,t),a=Math.random()*TAU,s=Math.sqrt(Math.random())*spread;return V.norm(V.add(n,V.add(V.mul(t,Math.cos(a)*s),V.mul(b,Math.sin(a)*s))))}
@@ -187,6 +197,7 @@ function stepPuffs(dt){
     if(ty===LAMP){ /* warm air is lighter: up, sideways with the wind, and round */
       const up=.05*Math.max(0,1-(r/R-1)*.8)+.012,ax=W.w;const wx=(ax[1]*z-ax[2]*y),wy=(ax[2]*x-ax[0]*z),wz=(ax[0]*y-ax[1]*x);
       v[o]+=((x/r)*up+wx*.6-v[o])*dt*.8;v[o+1]+=((y/r)*up+wy*.6+Math.sin(t[i]+i)*.006-v[o+1])*dt*.8;v[o+2]+=((z/r)*up+wz*.6-v[o+2])*dt*.8}
+    else if(ty===SPARK){const f=Math.exp(-dt*1.9),g2=.011;v[o]=v[o]*f-x/r*dt*g2;v[o+1]=v[o+1]*f-y/r*dt*g2;v[o+2]=v[o+2]*f-z/r*dt*g2}
     else if(ty===STEAM||ty===SMOKE){const f=Math.exp(-dt*1.5);v[o]=v[o]*f+x/r*dt*.02;v[o+1]=v[o+1]*f+y/r*dt*.02;v[o+2]=v[o+2]*f+z/r*dt*.02}
     else{const a=-g/(r*r*r)*dt;v[o]+=x*a;v[o+1]+=y*a;v[o+2]+=z*a}
     p[o]+=v[o]*dt;p[o+1]+=v[o+1]*dt;p[o+2]+=v[o+2]*dt;
