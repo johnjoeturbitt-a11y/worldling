@@ -13,14 +13,14 @@ const JOBS=[
 const WHERE={fire:'tending the fire',wood:'gathering in the woods',guard:'keeping watch',craft:'working',shore:'down at the water',square:'in the square',field:'out in the fields',flock:'minding the flock',shrine:'praying',build:'building',carry:'carrying a load',stall:'at the market',sky:'watching the sky',play:'playing',old:'sitting in the sun'};
 const pron=p=>p.g?{s:'she',o:'her',p:'her'}:{s:'he',o:'him',p:'his'};
 let folkId=1;
-function newPerson(h,o={}){const c=civOf(h),T=TONGUE[c.temper][2],j=pick(JOBS[c.era]),age=o.age??rnd(4,62);let n=pick(T);if(h.folk?.some(q=>q.n===n))n=pick(T);
+function newPerson(h,o={}){const c=civOf(h),T=TONGUE[c.temper][2],j=pick(JOBS[c.era]),age=o.age??rnd(4,62);const has=new Set((FK.h===h?FK.l:h.folk||[]).map(q=>q.n)),free=T.filter(x=>!has.has(x)),n=pick(free.length?free:T);
   return{id:folkId++,n,g:Math.random()<.5?1:0,b:W.year-age,end:rnd(58,84),job:j[0],at:j[1],s:Math.random(),x:rnd(-.05,.05),y:rnd(-.05,.05),h:rnd(TAU),st:0,w:rnd(0,3),gx:0,gy:0,go:0,home:Math.random()*99|0,...o}}
 const ageOf=p=>Math.floor(W.year-p.b);
 const FK={h:null,l:[],bub:0,flock:[],groups:[]};
 /* fill a town with people when you arrive, keeping anyone you've met before */
 function settleFolk(h){
   if(FK.h===h)return;leaveFolk();FK.h=h;if(!h)return;h.folk=h.folk||[];const c=civOf(h);
-  if(!h.dead){let gone=0;for(const p of h.folk)if(ageOf(p)>p.end&&!p.line){Object.assign(p,newPerson(h,{age:rnd(4,40),kin:p.n}));gone++}for(const p of h.folk){p.in=0;p.st=0;p.chase=0;p.w=rnd(2);p.path=null;p.go=p.air=p.grab=p.wet=p.ent=0;p.z=0;if(!JOBS[c.era].some(j=>j[0]===p.job)&&!p.hero){const j=pick(JOBS[c.era]);p.job=j[0];p.at=j[1]}const q=rnd(TAU),r=rnd(.02,.08);p.x=Math.cos(q)*r;p.y=Math.sin(q)*r}}
+  if(!h.dead){let gone=0;for(const p of h.folk)if(ageOf(p)>p.end&&!p.line&&!p.crook){Object.assign(p,newPerson(h,{age:rnd(4,40),kin:p.n}));gone++}for(const p of h.folk){p.in=0;p.st=0;p.chase=0;p.w=rnd(2);p.path=null;p.go=p.air=p.grab=p.wet=p.ent=0;p.z=0;if(!JOBS[c.era].some(j=>j[0]===p.job)&&!p.hero&&!p.crook){const j=pick(JOBS[c.era]);p.job=j[0];p.at=j[1]}const q=rnd(TAU),r=rnd(.02,.08);p.x=Math.cos(q)*r;p.y=Math.sin(q)*r}}
   else h.folk=[];FK.l=h.folk;fitFolk(h);FK.flock=[];if(!h.dead)for(let i=0;i<7;i++)FK.flock.push({x:0,y:0,h:rnd(TAU),s:Math.random(),w:rnd(4),st:0,k:0});
   if(h.fields[0])for(const f of FK.flock){const q=h.fields[h.fields.length-1];f.x=q.x+rnd(-.014,.014);f.y=q.y+rnd(-.014,.014)}else FK.flock.length=0;
   findWoods(h);if(!h.dead){for(const p of FK.l){const q=freeSpot(h,p.x,p.y,p);if(!p.held){p.x=q[0];p.y=q[1]}}if(nightAt(h))for(const p of FK.l)if(!p.held&&!p.line&&!p.crook&&!p.jail&&!p.sheep&&p.s>.3){const k=homeOf(p,h);if(k>=0){p.in=1;p.din=k;p.w=rnd(4,30)}}setRoles(h)}}

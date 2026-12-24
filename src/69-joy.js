@@ -1,11 +1,11 @@
 /* ---------- the good things ----------
    Towns that are doing well give off small lights. Gather them, and that's your belief. */
 const WORDS=[[.82,'Flourishing'],[.6,'Doing well'],[.38,'Getting by'],[.18,'Struggling'],[-1,'In trouble']],wellness=h=>WORDS.find(w=>thriving(h)>=w[0])[1];
-function stepThanks(h,dt){const c=civOf(h),j=thriving(h);if(c.unbowed||j<.3||W.t7<20&&!h.thanks){return}if((h.tk=(h.tk??rnd(3,8))-dt*(.35+1.1*j))<0&&(h.thanks||0)<3){h.thanks=(h.thanks||0)+1;h.tk=8.5}
+function stepThanks(h,dt){const c=civOf(h),j=thriving(h);if(c.unbowed||j<.3||W.t7<20&&!h.thanks){return}if((h.tk=(h.tk??rnd(3,8))-dt*(.35+1.1*j))<0&&(h.thanks||0)<3){h.thanks=(h.thanks||0)+1;h.tk=8.5*Math.max(1,alive().length/3)}
   if(j>.82){if((h.gold=(h.gold||0)+dt)>12&&!h.golden){h.golden=1;party(h,1);flag('golden');tell(`${h.name} is flourishing. People will talk about these years.`,'good',c)}}else if(j<.6){h.gold=0;h.golden=0}}
 let streak=0,streakT=0;
 /* gather everything a town is holding out to you */
-function gather(h,n=1){const k=Math.min(n,h.thanks||0);if(!k)return 0;h.thanks-=k;const c=civOf(h),now=W.time;streak=now-streakT<2.2?streak+1:0;streakT=now;const v=k*(3+Math.round(2*thriving(h))+(streak>3?1:0));W.belief=Math.min(100,W.belief+v);W.stats.lights=(W.stats.lights||0)+k;sfx.glint(streak);stir(h,'cheer',3);
+function gather(h,n=1){const k=Math.min(n,h.thanks||0);if(!k)return 0;h.thanks-=k;const c=civOf(h),now=W.time;streak=now-streakT<2.2?streak+1:0;streakT=now;const v=k*(3+Math.round(2*thriving(h))+(streak>3?1:0));W.belief=Math.min(100,W.belief+v);W.stats.lights=(W.stats.lights||0)+k;c.last=W.year;sfx.glint(streak);stir(h,'cheer',3);
   if(!eye.on)motes(h.d,[1.8,1.35,.55,.8],8*k,.05);return v}
 
 /* ---------- fireworks ---------- */
@@ -15,7 +15,10 @@ function stepShows(dt){for(let i=shows.length-1;i>=0;i--){const s=shows[i];if((s
   for(let k=0;k<N;k++){const q=V.norm([rnd(-1,1),rnd(-1,1),rnd(-1,1)]),w=k%3?1:.5;puff(SPARK,at,V.mul(q,sp*w*rnd(.86,1.1)),rnd(1,1.9),z*rnd(.7,1.25),[...(k%3?c:c2),1])}puff(GLOW,at,[0,0,0],.35,lerp(.12,.03,e),[...c,.5]);sfx.pop(e)}}
 
 /* ---------- putting things right ---------- */
-function rebuild(h){let n=0;for(const b of h.b)if(b.x){b.x=0;b.e=Math.max(b.e,0);b.r=.02+Math.random()*.12;n++}h.fire=0;h.pop=Math.min(ERACAP[civOf(h).era],h.pop*1.06+3);h.food=Math.max(h.food,.6);townsChanged=1;h.map=1;motes(h.d,[1.7,1.3,.6,.9],60,.08);sfx.build?.();stir(h,'cheer',9);deed('heal',h.d,{love:.06,rad:.15,good:1});return n}
+function rebuild(h){let n=0;soothe(h,.3);for(const p of W.prayers)if(p.k==='rebuild'&&p.town===h.id)p.you=1;for(const b of h.b)if(b.x){b.x=0;b.e=Math.max(b.e,0);b.r=.02+Math.random()*.12;n++}h.fire=0;h.pop=Math.min(ERACAP[civOf(h).era],h.pop*1.06+3);h.food=Math.max(h.food,.6);townsChanged=1;h.map=1;motes(h.d,[1.7,1.3,.6,.9],60,.08);sfx.build?.();stir(h,'cheer',9);deed('heal',h.d,{love:.06,rad:.15,good:1});return n}
+/* lift a town out of the sea without moving a single house */
+function raiseTown(h){near(h.d,.13,(i,g)=>{const d=(W.sea+.011-F.H[i])*smooth(.13,.088,g);if(d>0){F.edit[i]+=d;F.H[i]+=d}});levelTown(h);h.pl=h.plots.map(p=>[p.x,p.y,p.a,p.s,p.big]);h.fl=h.fields.map(p=>[p.x,p.y,p.a,p.w,p.l,p.s]);layTown(h);h.low=0;townsChanged=1;
+  if(!calm)cam.shake=Math.max(cam.shake||0,.4);sfx.build?.();deed('land',h.d,{love:.06,rad:.15,good:1})}
 /* nudge the whole world to where one town would be comfortable */
 function nudge(h){const c=cellOf(...h.d),want=clamp(14-(localT(c)-W.temp),9.5,18.5),k=278.5*Math.pow((1-(.3+.08*W.iceFrac))/.7,.25);W.distT=clamp(Math.pow(k/(want+273-9*W.air-W.inner-(W.soot||0)*1.5),2),DN,DF);if(!$('sunbox').hidden)showBand();sfx.heal()}
 

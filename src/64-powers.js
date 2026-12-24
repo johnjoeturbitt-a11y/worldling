@@ -37,7 +37,7 @@ function ignite(d,by){const c=cellOf(...d);if(burning[c]||F.H[c]<W.sea||F.life[c
 function stepFires(dt){
   const f=W.fires;if(!f.length)return;for(let i=f.length-1;i>=0;i--){const q=f[i],c=q.c;q.t+=dt;q.e.t=Math.min(q.e.t,q.e.life-2);F.heat[c]=Math.max(F.heat[c],.42*smooth(3.2,1.2,q.t));
     const wet=W.storms.some(s=>s.rain&&s.d[0]*dirs[c*3]+s.d[1]*dirs[c*3+1]+s.d[2]*dirs[c*3+2]>.978);
-    if(f.length<240&&!wet&&Math.random()<dt*1.15){const j=nb[c*4+(Math.random()*4|0)];if(!burning[j]&&F.H[j]>W.sea&&F.life[j]>.3&&Math.random()<.95-F.moist[j]*.62){burning[j]=1;f.push({c:j,t:0,e:q.e})}}
+    if(f.length<240&&!wet&&Math.random()<dt*1.15*smooth(38,18,W.time-q.e.at)){const j=nb[c*4+(Math.random()*4|0)];if(!burning[j]&&F.H[j]>W.sea&&F.life[j]>.3&&Math.random()<.95-F.moist[j]*.62){burning[j]=1;f.push({c:j,t:0,e:q.e})}}
     if(q.t>3.4||wet&&q.t>.5){burning[c]=0;F.life[c]=wet?F.life[c]*.6:.03;f.splice(i,1);continue}
     if(Math.random()<dt*2.2){const d=[dirs[c*3],dirs[c*3+1],dirs[c*3+2]],n=toWorld(d),p=V.mul(n,radius()*(1+Math.max(F.H[c],W.sea)+.004));puff(SMOKE,p,V.mul(cone(n,.5),.035),2.4,rnd(.012,.03),[.28,.25,.24,.34]);puff(EMBER,p,V.mul(cone(n,.5),rnd(.04,.1)),.9,rnd(.003,.007),[1,.6,.2,1]);
       const h=nearTown(d,.085);if(h&&Math.random()<.4){h.fire=3;hurt(h,.028,q.e)}}}}
@@ -103,7 +103,7 @@ function invoke(k,d,price){   /* price: what it costs, when it's cheaper than us
   if(P.cost&&W.belief<P.cost)return'Not enough belief. Gather the lights over your towns.';if(W.cool[k]>0)return'Not yet';
   switch(k){
     case'rain':newStorm(d,'you',1);sfx.rain?.();deed(k,d,{love:.05,rad:.35});for(const q of alive())if(angle(q.d,d)<.2)stir(q,'dance',9);break;
-    case'heal':{if(!h)return'Tap a town';const was=h.sick>0;if(was)cure(h,true);h.safe=60;h.pop=Math.min(h.pop*1.12+2,ERACAP[c.era]*1.3);motes(h.d,[.9,1.7,.7,.9]);sfx.heal?.();stir(h,'pray',7);deed(k,d,{love:was?.2:.07,rad:.3});if(was)tell(`You laid your hand on ${h.name}, and the plague left it.`,'good',c);break}
+    case'heal':{if(!h)return'Tap a town';const was=h.sick>0;if(was)cure(h,true);h.safe=60;soothe(h,.3);h.pop=Math.min(h.pop*1.12+2,ERACAP[c.era]*1.3);motes(h.d,[.9,1.7,.7,.9]);sfx.heal?.();stir(h,'pray',7);deed(k,d,{love:was?.2:.07,rad:.3});if(was)tell(`You laid your hand on ${h.name}, and the plague left it.`,'good',c);break}
     case'inspire':{if(!h)return'Tap a town';beam(h.d,[1.6,1.2,.5],5,.016);c.spark=14;const m=pick(MAKES[c.era].filter(x=>!c.made.includes(x)).concat(c.made.length>3?['a better '+pick(['roof','lamp','oven','road'])]:[]))||'a new song';const q=hook.hero?.(h,m);if(!c.made.includes(m))c.made.push(m);if(c.era<7)c.know=Math.min(.995,c.know+.17);tell(`${q||'Someone'} of ${h.name} woke in the night with an idea: ${m}.`,'idea',c);sfx.wonder();stir(h,'cheer',7);deed(k,d,{love:.05,rad:.3});break}
     case'shelter':if(!h)return'Tap a town';h.shield=75;sfx.heal?.();stir(h,'look',6);deed(k,d,{love:.05,rad:.25});break;
     case'sign':{

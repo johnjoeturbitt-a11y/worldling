@@ -22,10 +22,11 @@ You can also open `index.html` yourself. It is the whole game in one file, with 
 
 - **Peoples** learn their way from the Stone Age to the Future Age. Each age waits on something the world can give them: hills to dig, metal from the sky, peace, forests, a cooler orbit.
 - **Lean in** from orbit to street level in one zoom. Tap anyone to meet them. One family is followed from the first fire onward.
-- **Bless** costs belief, which you earn by being believed in: rain, healing, ideas, shelter, signs, new peoples.
+- **Bless** costs belief. A little comes by itself, and the rest you gather from the lights over towns that are doing well: rain, healing, ideas, shelter, signs, new peoples.
 - **Wrath** is free, and remembered: lightning, storms, quakes, eruptions, waves, falling stars, plague. Survivors learn from it, and a people pushed too far will renounce you.
-- **Crime** happens. Catch the thief, or question three suspects and pick one. Strike them down, turn them into a sheep, put them in the stocks, or forgive them. You can be wrong.
+- **Crime** happens. Catch the thief, or line up three suspects and match the clue to somebody's trade. What they say proves nothing. Strike them down, turn them into a sheep, put them in the stocks, or forgive them. You can be wrong.
 - **Catastrophes** warn you first. One tap shields the town, and another rebuilds it.
+- **Neglect** wears towns out. They learn slowly, mend slowly, and are marked when they can't take much more. If the next call goes unanswered, the people leave for good. The last town in a world never empties, so a world can struggle but not end.
 - **Pick people up** by pressing and holding, then put them down or throw them.
 - **Prayers and questions** come to you as they live. Unanswered ones count too.
 - **The ark** ends an age. Follow it, and the same people arrive on your next world.

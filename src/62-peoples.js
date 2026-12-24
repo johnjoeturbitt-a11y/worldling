@@ -14,11 +14,11 @@ const TEMPER={
   rider:{is:'riders',note:'They live on open ground. They spread fast and fight easily.',war:.016,spread:1.45,learn:.95,resist:{storm:.2}},
   hardy:{is:'a hardy people',note:'They live in the cold. Slow to grow and hard to kill.',war:.002,spread:.8,learn:.95,resist:{cold:.6,plague:.2}}};
 const TONGUE={
-  sailor:[['Mar','Ola','Ise','Tal','Una','Ner','Lio','Sam'],['una','eki','ori','ami','ela','oa'],['Tia','Mali','Oro','Keo','Lani','Noa','Suri','Ama','Ilo','Reva','Kai','Mose']],
-  builder:[['Kor','Dur','Bar','Gan','Tor','Hal','Bol'],['dun','gar','rek','mund','ak','ost'],['Bram','Dagna','Orin','Hild','Tove','Garr','Runa','Brok','Edda','Karn','Sten','Marta']],
-  dreamer:[['Sil','Eli','Wen','Aro','Lue','Fae','Iri'],['wen','ith','ora','iel','una','ae'],['Elin','Orla','Sia','Tamsin','Rowan','Ifa','Lir','Nessa','Eno','Wyn','Ailo','Mira']],
-  rider:[['Kesh','Zar','Tem','Ush','Rak','Ash','Quor'],['ar','im','ut','ai','en','ek'],['Temu','Zara','Batu','Yesui','Arik','Sana','Oguz','Khula','Dari','Emre','Altan','Nara']],
-  hardy:[['Skar','Hjo','Vin','Ulf','Bre','Nor','Fro'],['ra','ney','dal','vik','und','a'],['Sig','Freya','Ulla','Knut','Yrsa','Olm','Signe','Tor','Inga','Leif','Aud','Bera']]};
+  sailor:[['Mar','Ola','Ise','Tal','Una','Ner','Lio','Sam'],['una','eki','ori','ami','ela','oa'],['Tia','Mali','Oro','Keo','Lani','Noa','Suri','Ama','Ilo','Reva','Kai','Mose','Nalu','Iona','Pelu','Marit','Tavi','Osei','Lua','Kelo','Anai','Miro','Sela','Teo']],
+  builder:[['Kor','Dur','Bar','Gan','Tor','Hal','Bol'],['dun','gar','rek','mund','ak','ost'],['Bram','Dagna','Orin','Hild','Tove','Garr','Runa','Brok','Edda','Karn','Sten','Marta','Ivar','Greta','Olaf','Sunna','Hakon','Berit','Ragna','Egil','Solva','Torben','Ylva','Halla']],
+  dreamer:[['Sil','Eli','Wen','Aro','Lue','Fae','Iri'],['wen','ith','ora','iel','una','ae'],['Elin','Orla','Sia','Tamsin','Rowan','Ifa','Lir','Nessa','Eno','Wyn','Ailo','Mira','Linnea','Corin','Briar','Isolde','Fenn','Ash','Maren','Oisin','Tansy','Elowen','Sorrel','Perrin']],
+  rider:[['Kesh','Zar','Tem','Ush','Rak','Ash','Quor'],['ar','im','ut','ai','en','ek'],['Temu','Zara','Batu','Yesui','Arik','Sana','Oguz','Khula','Dari','Emre','Altan','Nara','Timur','Aliya','Bora','Saran','Kaya','Tarek','Ilan','Naran','Osman','Leyla','Baya','Tolui']],
+  hardy:[['Skar','Hjo','Vin','Ulf','Bre','Nor','Fro'],['ra','ney','dal','vik','und','a'],['Sig','Freya','Ulla','Knut','Yrsa','Olm','Signe','Tor','Inga','Leif','Aud','Bera','Astrid','Gunnar','Sigrid','Rolf','Helga','Arne','Liv','Eskil','Thora','Bjarne','Gro','Solveig']]};
 const godSyl=['Um','Ora','Hesh','Ila','Tuu','Vael','Oth','Emi','Rha','Sol','Aum','Kii'];
 const EPITHET={rain:'the Rain-Giver',heal:'the Gentle',inspire:'the Whisperer',shelter:'the Shield',sign:'the Lamp',star:'the Stone-Thrower',wave:'the Drowner',quake:'the World-Shaker',storm:'the Loud One',bolt:'the Sudden',lava:'the Fire Below',plague:'the Pale One',cold:'the Winter-Bringer',seed:'the Green Hand',moon:'the Moon-Hanger'};
 /* what each disaster is called, and what living through it teaches */
@@ -43,7 +43,7 @@ const topDeed=c=>{let b='',s=.9;for(const k in c.deeds)if(EPITHET[k]&&c.deeds[k]
 const relKey=(a,b)=>a<b?a+'-'+b:b+'-'+a,rel=(a,b)=>W.rel[relKey(a.id,b.id)]??0,addRel=(a,b,x)=>{const k=relKey(a.id,b.id);W.rel[k]=clamp((W.rel[k]??0)+x,-1,1)};
 const atWar=(a,b)=>W.wars.some(w=>w.a===a.id&&w.b===b.id||w.a===b.id&&w.b===a.id),warsOf=c=>W.wars.filter(w=>w.a===c.id||w.b===c.id);
 /* how well one town is doing, 0 to 1: food, faces, love, and nothing broken */
-const thriving=h=>{if(h.dead)return 0;const c=civOf(h);let bad=0,n=0;for(const b of h.b)if(b.e>=0){n++;if(b.x)bad++}return clamp(.1+.42*h.food+.3*clamp(h.pop/(ERACAP[c.era]*.75))+.34*c.love-(h.sick>0?.4:0)-(h.dry>0?.12:0)-(h.siege?.3:0)-(n?bad/n*.7:0))};
+const thriving=h=>{if(h.dead)return 0;const c=civOf(h);let bad=0,n=0;for(const b of h.b)if(b.e>=0){n++;if(b.x)bad++}return clamp(.1+.42*h.food+.3*clamp(h.pop/(ERACAP[c.era]*.75))+.34*c.love-(h.sick>0?.4:0)-(h.dry>0?.12:0)-(h.siege?.3:0)-(n?bad/n*.7:0)-(h.worn||0)*.4-Math.max(0,(h.vice||0)-.4)*.5)};
 function mood(c){const l=c.love,f=c.fear;
   if(c.unbowed)return['Unbowed','They’ve turned their backs on you. No prayers rise from here.'];
   if(l>.66&&f>.45)return['In awe','They love you, and they’re afraid of you.'];
@@ -55,7 +55,7 @@ function mood(c){const l=c.love,f=c.fear;
 
 /* ---------- where people can live ---------- */
 function habit(d,c,far){ /* 0 to 1: warm enough, green enough, above the sea */
-  const i=cellOf(...d),al=F.H[i]-W.sea;if(W.sea<-.5||al<.0025||al>.055)return 0;const T=localT(i)+(c?.temper==='hardy'?9:0);
+  const i=cellOf(...d),al=F.H[i]-W.sea;if(W.sea<-.5||al<(far?.0012:.0025)||al>(far?.09:.055))return 0;const T=localT(i)+(c?.temper==='hardy'?9:0);
   let g=0,sh=0,n=0;const X=V.any(d),Y=V.cross(d,X);for(let k=0;k<8;k++){const a=k/8*TAU,q=V.norm(V.add(d,V.add(V.mul(X,Math.cos(a)*.07),V.mul(Y,Math.sin(a)*.07)))),j=cellOf(...q);n++;if(F.H[j]<W.sea)sh++;else g+=F.life[j]}
   g/=Math.max(1,n-sh);if(sh>5&&!far)return 0;return smooth(-9,4,T)*smooth(44,30,T)*Math.min(1,.18+.75*g+.09*Math.min(3,sh))}
 const roomFor=(d,gap=.3)=>!W.hearths.some(h=>V.dot(h.d,d)>Math.cos(h.dead?.15:gap));
@@ -128,6 +128,7 @@ function ageUp(c){
 function stir(h,k,t,from){if(h.mood&&h.mood.t>0&&MOODS[h.mood.k]>MOODS[k])return;h.mood={k,t,from:from||null,t0:t}}
 const MOODS={cheer:1,look:1,pray:2,dance:1,mourn:3,fight:5,flee:6};
 
+const BELIEF0=20;
 /* one step for every people and town. dt is their time, which runs slower the closer you lean in */
 const CIV={k:0};
 function stepPeoples(dt){
@@ -140,15 +141,17 @@ function stepPeoples(dt){
     const pop=ts.reduce((a,h)=>a+h.pop,0),war=warsOf(c).length,food=ts.reduce((a,h)=>a+h.food,0)/ts.length,N=NEED[c.era],met=c.era>6||(W.year-(c.metY??-9)>.45?(c.metY=W.year,c.metV=!!N.met(c)):c.metV);
     c.pop=pop;c.waiting=!met;
     let f=(.55+.15*Math.min(3,ts.length))*lerp(.5,1.1,food)*TEMPER[c.temper].learn*(war?.85:1)*(c.spark>0?1.8:1)*(met?1:c.know>.75?.5:1);
+    /* a people learns fastest when it's loved and its towns aren't worn out. Left alone, it slows to a crawl. */
+    c.care=clamp(.1+.95*c.love+.42*(1-ts.reduce((a,h)=>a+(h.worn||0),0)/ts.length),.25,1.04);f*=c.care*c.care;
     if(all.some(o=>o!==c&&o.era>c.era&&rel(c,o)>.05))f*=1.5;if(c.spark>0)c.spark-=t;
     if(c.era<7){c.know+=t/ERATIME[c.era]*f;if(c.know>=1)ageUp(c)}
     else if(!W.ark||W.ark.civ===c.id){W.ark=W.ark||{civ:c.id,k:0};if(W.ark.k<1){const was=W.ark.k;W.ark.k=Math.min(1,was+t/150*f*(war?.3:1)*(c.love>.36?1:.45));c.know=W.ark.k;if(was<.5&&W.ark.k>=.5)tell(`The ark stands half built over ${(ts.find(h=>h.cap)||ts[0]).name}.`,'idea',c)}}
-    /* love settles toward a middle when you do nothing; fear fades */
-    const base=.5+(TEMPER[c.temper].love||0);c.love=clamp(c.love+(base-c.love)*t*.0022,0,1);c.fear=clamp(c.fear-t*.0045,0,1);
+    /* love settles toward a middle while you're around, and lower the longer they go without a sign of you; fear fades */
+    const base=.5+(TEMPER[c.temper].love||0)-.34*smooth(14,60,W.year-(c.last??0));c.love=clamp(c.love+(base-c.love)*t*.0022,0,1);c.fear=clamp(c.fear-t*.0045,0,1);
     if(!c.unbowed&&c.love<.13&&c.era>0){c.unbowed=W.year;tell(`The ${c.name} have renounced you. They call themselves the Unbowed.`,'dark',c);for(const h of ts)stir(h,'cheer',8);townsChanged=1;hook.unbowed?.(c)}
     if(c.unbowed&&c.love>.34){c.unbowed=0;tell(`The ${c.name} have forgiven you.`,'good',c);townsChanged=1;flag('forgive')}
-    /* belief: what love gives you to spend */
-    if(!c.unbowed)W.belief=Math.min(100,W.belief+t*(.12+.05*Math.min(4,ts.length))*lerp(.3,1.6,c.love)*(1+c.era*.05));
+    /* belief: what love gives you to spend. A little comes by itself, enough to answer one call. The rest you gather. */
+    if(!c.unbowed&&W.belief<BELIEF0)W.belief=Math.min(BELIEF0,W.belief+t*(.12+.05*Math.min(4,ts.length))*lerp(.3,1.6,c.love)*(1+c.era*.05));
     if(c.era===5||c.era===6)W.soot=Math.min(9,(W.soot||0)+t*.0052*ts.length*(c.era===5?1:.55)*(c.clean?.35:1))}
   if(W.soot)W.soot=Math.max(0,W.soot-t*.008*(1+W.green));
   /* neighbours */
@@ -163,26 +166,28 @@ function stepTown(h,dt){
   const c=civOf(h),e=c.era;
   if((h.tick=(h.tick??Math.random())+dt)>.5){const t=h.tick;h.tick=0;const i=cellOf(...h.d),al=F.H[i]-W.sea,T=localT(i)+(c.temper==='hardy'?9:0);
     h.hab=habit(h.d,c,1);const want=clamp(h.hab*1.15-(h.dry>0?.55:0)-(h.sick>0?.2:0)+(c.learn.hunger?.08:0));h.food+=(want-h.food)*ease(h.dry>0?.05:.07,t);if(h.dry>0)h.dry-=t;
-    const room=ERACAP[e]*lerp(.35,1.1,h.hab)*(h.cap?1.35:1);
-    if(h.food>.32)h.pop+=h.pop*t*.036*(h.food-.2)*(1-h.pop/room);else{let l=h.pop*t*.02*(1-h.food/.32);if(h.pop<8&&(h.hab>.05||W.hearths.length<2&&W.year<45))l=0;h.pop-=l;h.starve=(h.starve||0)+l;if(h.starve>h.pop*.18){h.starve=0;lesson(c,T<2?'cold':T>32?'heat':'hunger',h);stir(h,'mourn',7)}}
-    if(al<.0012){h.pop-=h.pop*t*.06+.2;if(!h.wetT||W.year-h.wetT>8){h.wetT=W.year;tell(`The sea is taking ${h.name}.`,'dark',c)}}
+    const worn=h.worn||0,room=ERACAP[e]*lerp(.35,1.1,h.hab)*(h.cap?1.35:1)*(1-.55*worn)*lerp(.5,1,smooth(.05,.42,c.love));if(worn>0)h.worn=Math.max(0,worn-t*.0017*lerp(.1,1.6,c.love));
+    if(h.food>.32)h.pop+=h.pop*t*.036*(h.food-.2)*(1-.75*worn)*(1-h.pop/room);else{let l=h.pop*t*.02*(1-h.food/.32);if(h.pop<8&&(h.hab>.05||W.hearths.length<2&&W.year<45))l=0;h.pop-=l;h.starve=(h.starve||0)+l;if(h.starve>h.pop*.18){h.starve=0;lesson(c,T<2?'cold':T>32?'heat':'hunger',h);stir(h,'mourn',7)}}
+    h.low=al<.0022;if(al<.0012)h.pop-=h.pop*t*.018+.05*t;
     h.cold=T<1;h.hot=T>31;
     if(h.sick>0){h.sick+=t;const k=.03*(1-.7*(c.learn.plague||0))*(e>5?.5:1),l=h.pop*t*k;h.pop-=l;h.sickLost=(h.sickLost||0)+l;
       if(Math.random()<t*.05)for(const o of alive())if(o!==h&&!o.sick&&!(o.safe>0)&&angle(o.d,h.d)<.7&&Math.random()<.45){o.sick=.1;tell(`The plague has reached ${o.name}.`,'dark',civOf(o));break}
       if(h.sick>30-12*(c.learn.plague||0))cure(h,false)}
     {const v=VICE(h),to=clamp(.1+(h.food<.35?.3:0)+(c.love<.32?.25:0)+(h.siege?.15:0));h.vice=clamp(v+(to-v)*t*.006)}if(h.jail&&(h.jail.t-=t)<0)freeJail(h);
-    if(h.safe>0)h.safe-=t;if(h.pop<5)fall(h,h.last||'hunger')}
+    if(h.safe>0)h.safe-=t;if(h.pop<5){if(h.low){h.last='wave';fall(h,'wave',`${h.name} is gone. The sea has it now.`)}else fall(h,h.food<.32?'hunger':h.last||'hunger')}}
   if(h.shield>0&&(h.shield-=dt)<=0){h.shield=0;hook.shieldGone?.(h)}h.hit=Math.max(0,(h.hit||0)-dt*2);
   /* building, one house at a time: new ones first, then the old made new */
   let busy=false;for(const b of h.b)if(b.r<1&&b.e>=0&&!b.x){b.r=Math.min(1,b.r+dt*.3);busy=true}
   if(busy)townsChanged=1;
   if((h.build-=dt)<0&&!(h.mood?.k==='flee')&&!(h.sick>0)){h.build=rnd(.9,1.8);const want=clamp(Math.round(4+22*Math.pow(h.pop/ERACAP[e],.7)),3,h.b.length);let n=0;for(const b of h.b)if(b.e>=0&&!b.x)n++;
-    const bad=h.b.findIndex(b=>b.x);if(bad>=0&&h.pop>10){h.b[bad]={e,r:.02,x:0};h.work=bad;townsChanged=1}
+    const bad=h.b.findIndex(b=>b.x);
+    /* left to themselves they mend one house at a time, slowly, and build nothing new until it's done */
+    if(bad>=0){if(h.pop>10&&Math.random()<.17*(1-.6*(h.worn||0))){h.b[bad]={e,r:.02,x:0};h.work=bad;townsChanged=1}}
     else if(n<want){const k=h.b.findIndex(b=>b.e<0);if(k>=0){h.b[k]={e,r:.02,x:0};h.work=k;townsChanged=1;h.map=1}}
     else{const old=h.b.map((b,i)=>i).filter(i=>h.b[i].e<e-(h.plots[i].s>.86?2:0)&&h.b[i].e>=0);if(old.length&&Math.random()<.75){const k=pick(old);h.b[k]={e,r:.02,x:0};h.work=k;townsChanged=1;h.map=1}}}
   /* sending people out */
   if((h.next-=dt*TEMPER[c.temper].spread)<0){h.next=rnd(26,44);const mine=townsOf(c).length;
-    if(h.pop>ERACAP[e]*.42&&mine<Math.min(5,2+Math.floor((e+1)/1.5))&&alive().length<13&&!warsOf(c).length){const d=findHome(h.d,.5+.08*e,c);if(d)sendSettlers(h,d)}}
+    if(h.pop>ERACAP[e]*.42&&mine<Math.min(5,2+Math.floor((e+1)/1.5))&&alive().length<13&&!warsOf(c).length&&!(h.worn>.4)&&(c.love>.25||Math.random()<.25)){const d=findHome(h.d,.5+.08*e,c);if(d)sendSettlers(h,d)}}
   if(h.fire>0){h.fire-=dt}}
 function sendSettlers(h,d,by){const c=civOf(h);h.pop=Math.max(8,h.pop-9);W.movers.push({k:'settlers',from:h.d,to:d,t:0,T:Math.max(6,angle(h.d,d)/.045),civ:c.id,era:c.era,n:7,s:Math.random(),by:by?1:0})}
 function cure(h,you){const c=civOf(h),l=Math.round(h.sickLost||0);h.sick=0;h.sickLost=0;h.safe=80;if(!you){lesson(c,'plague',h);tell(`The plague burned out in ${h.name}. ${l} dead.`,'dark',c)}return l}
@@ -192,14 +197,14 @@ function lesson(c,k,h){const was=c.learn[k]||0;c.learn[k]=Math.min(1,was+.42);if
 /* ---------- being hurt ---------- */
 const calam=[];
 /* every disaster is one event, however many towns it touches, so it's remembered as one thing */
-function woe(k,d,by='you',life=6){const e={k,d,by,t:0,life,lost:0,towns:{},y:W.year};calam.push(e);return e}
+function woe(k,d,by='you',life=6){const e={k,d,by,t:0,life,lost:0,towns:{},y:W.year,at:W.time};calam.push(e);return e}
 function hurt(h,p,e){
   if(h.dead||p<=.004)return 0;const c=civOf(h),k=e.k;
-  if(h.shield>0){h.hit=1;hook.shield?.(h);if(!e.saved){e.saved=h;c.love=clamp(c.love+.14);W.belief=Math.min(100,W.belief+4);if(e.by==='nature'){W.belief=Math.min(100,W.belief+9);setTimeout(()=>{if(!h.dead)party(h,1)},2600)}tell(`The light held over ${h.name}.`,'good',c);flag('shield')}return 0}
+  if(h.shield>0){h.hit=1;hook.shield?.(h);if(!e.saved){e.saved=h;c.love=clamp(c.love+.14);W.belief=Math.min(100,W.belief+4);if(e.by==='nature'){W.belief=Math.min(100,W.belief+3);setTimeout(()=>{if(!h.dead)party(h,1)},2600)}tell(`The light held over ${h.name}.`,'good',c);flag('shield');soothe(h,.12)}return 0}
   const res=Math.min(.82,(c.learn[k]||0)*.6+(TEMPER[c.temper].resist[k]||0)+(k==='war'&&h.wall?.2:0));p=Math.min(1,p*(1-res));
   if(k==='fire')p=Math.min(p,Math.max(0,.45-(e.towns[h.id]||0)/(h.pop+(e.towns[h.id]||0)))*1.3);   /* a town can burn, but it doesn't burn to nothing */
-  /* nature can knock a town flat, but it can't finish one off */
-  if(e.by==='nature'){const u=e.towns[h.id]||0;p=Math.min(p,Math.max(0,.3-u/(h.pop+u))/.78);if(p<=.004)return 0}
+  /* nature can knock a town flat, but one blow never finishes it. See strain() for what does. */
+  if(e.by==='nature'){const u=e.towns[h.id]||0;p=Math.min(p,Math.max(0,.4-u/(h.pop+u))/.78);if(p<=.004)return 0}
   const l=Math.min(e.by==='nature'?Math.max(0,h.pop-9):h.pop,h.pop*p*.78);h.pop-=l;e.lost+=l;e.towns[h.id]=(e.towns[h.id]||0)+l;h.last=k;h.food=Math.max(.1,h.food-p*.25);
   for(let i=0;i<h.b.length;i++)if(h.b[i].e>=0&&!h.b[i].x&&Math.random()<p*(k==='storm'||k==='bolt'||k==='fire'?.4:.85)){h.b[i].x=1;townsChanged=1;hook.fallen?.(h,i,k)}
   if(k!=='bolt'||p>.05)stir(h,'flee',5+p*8,e.d);
@@ -208,12 +213,24 @@ function hurt(h,p,e){
     for(const o of people())if(o!==c&&atWar(o,c)&&!e['r'+o.id]){e['r'+o.id]=1;o.love=clamp(o.love+.1);o.last=W.year;tell(`The ${o.name} say you struck ${h.name} for them.`,'',o)}}
   else if(e.by==='nature')c.love=clamp(c.love-p*.1);
   h.graves=Math.min(9,h.graves+Math.ceil(l/14));if(h.pop<5&&e.by!=='nature')fall(h,k);return l}
-function fall(h,k){
+function fall(h,k,why){
   if(h.dead)return;const c=civOf(h);h.dead=W.year||1;h.pop=0;h.sick=0;h.shield=0;h.ruinT=0;for(const b of h.b)if(b.e>=0)b.x=1;townsChanged=1;h.map=1;
-  tell(`${h.name} is gone, lost to ${k==='star'?'a falling star':k==='hunger'?'hunger':k==='war'?'war':'the '+(WOE[k]?.n||'dark')}.`,'end',c);hook.fall?.(h,k)}
+  tell(why||`${h.name} is gone, lost to ${k==='star'?'a falling star':k==='hunger'?'hunger':k==='war'?'war':'the '+(WOE[k]?.n||'dark')}.`,'end',c);hook.fall?.(h,k)}
+/* How much one town has been through with nobody's help, from 0 to 1. Time heals it slowly, and so do you.
+   Past BREAK the town is marked, on the globe and in its card. If the next blow or the next cry for help goes unanswered too,
+   whoever is left packs up and walks to a neighbour. The last town in a world never empties, so a world can struggle but not end. */
+const BREAK=.75,breaking=h=>!h.dead&&(h.worn||0)>=BREAK,soothe=(h,x)=>{h.worn=Math.max(0,(h.worn||0)-x)};
+function strain(h,x,k){
+  if(h.dead||h.shield>0||x<.02)return;if(h.brk>W.year)h.brk=W.year;const was=h.worn||0;h.worn=Math.min(1,was+x*lerp(.35,1,smooth(60,420,W.t7||0)));   /* the first few minutes are gentler */
+  if(was>=BREAK){if(W.year-(h.brk??-99)>8)leave(h,k)}else if(h.worn>=BREAK){h.brk=W.year;tell(`${h.name} can’t take much more. If nobody helps, its people will leave.`,'dark',civOf(h));hook.breaking?.(h)}}
+function leave(h,k){
+  const c=civOf(h),by=(a,b)=>angle(a.d,h.d)-angle(b.d,h.d),o=townsOf(c).filter(z=>z!==h).sort(by)[0]||alive().filter(z=>z!==h).sort(by)[0];if(!o)return;
+  const L=W.line,n=h.pop*.6;if(L&&!L.over&&L.town===h.id){for(const p of FK.h===h?FK.l:h.folk||[])p.line=0;lineGo(L,o)}
+  if(WOE[k])h.last=k;W.movers.push({k:'settlers',from:h.d,to:o.d,home:o.id,n,t:0,T:Math.max(8,angle(h.d,o.d)/.045),civ:c.id,era:c.era,s:Math.random()});
+  fall(h,k,`${h.name} called for help and none came. The last of them have packed up and walked to ${o.name}.`)}
 function stepWoes(dt){for(let i=calam.length-1;i>=0;i--){const e=calam[i];if((e.t+=dt)<e.life)continue;calam.splice(i,1);
   const ids=Object.keys(e.towns).sort((a,b)=>e.towns[b]-e.towns[a]);if(!ids.length)continue;const lost=Math.round(e.lost),first=byId(+ids[0]),c=first?civOf(first):null;if(!c)continue;
-  const seen=new Set();for(const id of ids){const h=byId(+id);if(!h)continue;h.log.push({y:Math.round(e.y),k:e.k,n:Math.round(e.towns[id]),by:e.by});if(h.log.length>14)h.log.shift();if(!h.dead)setTimeout(()=>{if(!h.dead)stir(h,'mourn',12)},2600);const q=civOf(h);if(!seen.has(q)&&!q.dead){seen.add(q);if(e.towns[id]>1)lesson(q,e.k,h)}}
+  const seen=new Set();for(const id of ids){const h=byId(+id);if(!h)continue;h.log.push({y:Math.round(e.y),k:e.k,n:Math.round(e.towns[id]),by:e.by});if(e.by!=='you'){const f=e.towns[id]/(h.pop+e.towns[id]);strain(h,(e.k==='fire'||e.k==='bolt'?.3:e.k==='war'?.5:1)*(.06+f*.9),e.k)}if(h.log.length>14)h.log.shift();if(!h.dead)setTimeout(()=>{if(!h.dead)stir(h,'mourn',12)},2600);const q=civOf(h);if(!seen.has(q)&&!q.dead){seen.add(q);if(e.towns[id]>1)lesson(q,e.k,h)}}
   if(lost>2){tell(`${lost>40?WOE[e.k].big+' struck':WOE[e.k].hit||'Trouble came to'} ${first.name}${ids.length>1?` and ${ids.length-1} other town${ids.length>2?'s':''}`:''}. ${lost} dead.`,'dark',c)}
   hook.after?.(e,first,lost)}}
 
@@ -237,5 +254,6 @@ function stepTrade(t){
   const air=x.era>5&&g>.5&&Math.random()<.6||x.era===5&&Math.random()<.3;W.movers.push({k:'trade',from:a.d,to:b.d,t:0,T:Math.max(5,g/(air?.16:.05+.012*x.era)),civ:x.id,era:x.era,n:3,s:Math.random(),air:air?1:0,to2:b.id});if(x!==y)addRel(x,y,.035)}
 function stepMovers(dt){for(let i=W.movers.length-1;i>=0;i--){const m=W.movers[i];m.t+=dt/m.T;if(m.t<1)continue;W.movers.splice(i,1);const c=W.civs[m.civ];if(!c||c.dead)continue;
   if(m.k==='army')battle(m);
+  else if(m.home){const h=byId(m.home);if(h&&!h.dead){h.pop+=m.n;stir(h,'look',6)}}
   else if(m.k==='settlers'){if(!roomFor(m.to,.2)||habit(m.to,c)<.12){const h=townsOf(c)[0];if(h)h.pop+=5;continue}const h=newTown(m.to,c);if(h){tell(m.by?`The ${c.name} followed your light and founded ${h.name}.`:`The ${c.name} found ${h.name}.`,'town',c);hook.town?.(h,m.by)}}}}
 const moverAt=m=>{const g=angle(m.from,m.to)||1e-4,s=Math.sin(g),e=Math.min(.35,.108/g),t=lerp(e,m.k==='settlers'?1:1-e,clamp(m.t));return V.norm(V.add(V.mul(m.from,Math.sin((1-t)*g)/s),V.mul(m.to,Math.sin(t*g)/s)))};
